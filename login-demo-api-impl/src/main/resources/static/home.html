@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home | Login Demo</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .home-container {
+            background: #fff;
+            border-radius: 10px;
+            padding: 40px;
+            width: 400px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .home-container h2 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        .user-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: #fff;
+            margin: 20px auto;
+        }
+        .user-info {
+            margin: 20px 0;
+        }
+        .user-info p {
+            color: #666;
+            font-size: 16px;
+            margin: 8px 0;
+        }
+        .user-info strong {
+            color: #333;
+        }
+        .btn-logout {
+            width: 100%;
+            padding: 12px;
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            margin-top: 10px;
+        }
+        .btn-logout:hover {
+            opacity: 0.9;
+        }
+        .loading {
+            color: #999;
+            font-size: 14px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="home-container">
+        <h2>Welcome</h2>
+        <div class="user-avatar" id="avatarLetter">U</div>
+        <div class="user-info">
+            <p><strong>Nickname:</strong> <span id="nickname" class="loading">Loading...</span></p>
+            <p><strong>Username:</strong> <span id="username" class="loading">Loading...</span></p>
+        </div>
+        <button id="logoutBtn" class="btn-logout">Logout</button>
+    </div>
+
+    <script>
+        function checkCurrentUser() {
+            fetch('/api/user/current')
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data.result === 'SUCCESS' && data.data) {
+                        document.getElementById('nickname').textContent = data.data.nickname;
+                        document.getElementById('username').textContent = data.data.username;
+                        document.getElementById('avatarLetter').textContent =
+                            (data.data.nickname || data.data.username || 'U').charAt(0).toUpperCase();
+                    } else {
+                        window.location.href = '/login.html';
+                    }
+                })
+                .catch(function () {
+                    window.location.href = '/login.html';
+                });
+        }
+
+        document.getElementById('logoutBtn').addEventListener('click', function () {
+            fetch('/api/user/logout', { method: 'POST' })
+                .then(function () {
+                    window.location.href = '/login.html';
+                })
+                .catch(function () {
+                    window.location.href = '/login.html';
+                });
+        });
+
+        checkCurrentUser();
+    </script>
+</body>
+</html>
